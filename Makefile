@@ -1,6 +1,4 @@
 KCONF=KUBECONFIG=~/.kube/k8spi
-GITHUB_URL=https://github.com/kubernetes/dashboard/releases
-VERSION_KUBE_DASHBOARD=`curl -w '%{url_effective}' -I -L -s -S $(GITHUB_URL)/latest -o /dev/null | sed -e 's|.*/||'`
 
 .PHONY: k3s-install
 k3s-install:
@@ -14,28 +12,6 @@ cert-manager:
 		--create-namespace \
 		--values cert-manager/helm/cert-manager.values.yaml
 	$(KCONF) kubectl apply --filename=cert-manager/ --namespace cert-manager
-
-.PHONY: dashboard-install
-dashboard-install:
-	echo $(VERSION_KUBE_DASHBOARD)
-	$(KCONF) kubectl create --filename=https://raw.githubusercontent.com/kubernetes/dashboard/$(VERSION_KUBE_DASHBOARD)/aio/deploy/recommended.yaml
-
-.PHONY: dashboard-user
-dashboard-user:
-	$(KCONF) kubectl apply --filename=dashboard/ --namespace kubernetes-dashboard
-
-.PHONY: dashboard
-dashboard: dashboard-install dashboard-user
-
-# Opens the dashboard from this computer only: prints a view-only login token that expires
-# after an hour, then forwards https://localhost:8443 to the dashboard until Ctrl-C.
-.PHONY: dashboard-open
-dashboard-open:
-	@$(KCONF) kubectl -n kubernetes-dashboard create token dashboard-viewer --duration=1h
-	@echo
-	@echo "Log in at https://localhost:8443 with the token above. The browser warns about the"
-	@echo "dashboard's own certificate; that connection stays on this computer. Ctrl-C to close."
-	$(KCONF) kubectl -n kubernetes-dashboard port-forward --address 127.0.0.1 svc/kubernetes-dashboard 8443:443
 
 .PHONY: home-assistant
 home-assistant:

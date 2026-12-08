@@ -79,7 +79,7 @@ a| image::images/k3s_cluster_nodes.png[64bit Lite,400]
 
 Once you have everything ready, it's time to start deploying stuff on our [.line-through]#Kubernetes# K3s cluster!!
 
-But we need a bit more setup first: a Dashboard, to have a web-based UI, and the NFS provisioner, so that we can have some persistent storage.
+But we need a bit more setup first: the NFS provisioner, so that we can have some persistent storage.
 
 
 === Setup Persistent Storage
@@ -98,15 +98,9 @@ image::images/synology_nfs_setup.png[Options,600]
 
 Please note that there is also another direcotry called `fast` inside `nfs-subdir`. You can safely ignore it as it is used only if you need a second NFS storage let's say based on faster SSD disks. If you need it you can uncomment the respective line in the Makefile and make the changes in the `deployment.yaml` file.
 
-=== Kubernetes dashboard
+=== Looking at the cluster
 
-`make dashboard`
-
-The dashboard is not published through Traefik: only your own computer reaches it. To open it, run:
-
-`make dashboard-open`
-
-It prints a login token that can only look, and expires after an hour, then forwards https://localhost:8443 to the dashboard until you stop it with Ctrl-C. The browser warns about the dashboard's own certificate; that connection never leaves your computer, and reaches the cluster through the Kubernetes API. To change anything, use `kubectl`.
+There is no dashboard in the cluster. Use `kubectl`, or a program that runs on your own computer with your kubeconfig, such as https://headlamp.dev[Headlamp] or https://k9scli.io[k9s]: they can do whatever your kubeconfig allows, and nothing is published on the network.
 
 == Install Smart Home applications
 
