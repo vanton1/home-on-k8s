@@ -6,12 +6,30 @@ k3s-install:
 
 .PHONY: cert-manager
 cert-manager:
-	helm install cert-manager jetstack/cert-manager \
+	# 1.12 is the last release that supports Kubernetes 1.24 and has the fix for
+	# Cloudflare's DNS record change (cert-manager issue 7540). Upgrade one minor
+	# version at a time.
+	helm upgrade --install cert-manager jetstack/cert-manager \
 		--namespace cert-manager \
-	    --version v1.8.2 \
+	    --version v1.12.17 \
 		--create-namespace \
 		--values cert-manager/helm/cert-manager.values.yaml
 	$(KCONF) kubectl apply --filename=cert-manager/ --namespace cert-manager
+
+# Stores a Cloudflare API token for cert-manager's DNS-01 challenges, after checking
+# with Cloudflare that it is active and can read the zone. The token is typed at a
+# hidden prompt and is never written to disk or shown. It needs Zone - DNS - Edit and
+# Zone - Zone - Read, for vanton.xyz only.
+.PHONY: cloudflare-token
+cloudflare-token:
+	@printf 'Cloudflare API token (not shown): '; stty -echo 2>/dev/null; read -r T; stty echo 2>/dev/null; echo; \
+	test -n "$$T" || { echo "No token given."; exit 1; }; \
+	printf 'Authorization: Bearer %s\n' "$$T" | curl -sS -H @- https://api.cloudflare.com/client/v4/user/tokens/verify | grep -q '"status":"active"' \
+		|| { echo "Cloudflare did not accept the token."; exit 1; }; \
+	n=$$(printf 'Authorization: Bearer %s\n' "$$T" | curl -sS -H @- 'https://api.cloudflare.com/client/v4/zones?name=vanton.xyz' | grep -o '"count":[0-9]*' | head -1 | cut -d: -f2); \
+	test "$$n" = 1 || { echo "The token cannot read the zone vanton.xyz: give it Zone - Zone - Read for that zone."; exit 1; }; \
+	printf '%s' "$$T" | $(KCONF) kubectl -n cert-manager create secret generic cloudflare-api-token-secret --from-file=api-token=/dev/stdin --dry-run=client -o yaml | $(KCONF) kubectl apply -f - >/dev/null \
+		&& echo "Token checked and stored in the Secret cert-manager/cloudflare-api-token-secret."
 
 .PHONY: home-assistant
 home-assistant:

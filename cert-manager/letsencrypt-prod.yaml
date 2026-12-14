@@ -22,9 +22,8 @@ spec:
 #        - "*.k3s.yorgos.net.gr"
       dns01:
         cloudflare:
-          email: yorgo@protonmail.com
-          # !! Remember to create a k8s secret before
-          # kubectl create secret generic cloudflare-api-key-secret
-          apiKeySecretRef:
-            name: cloudflare-api-key-secret
-            key: api-key
+          # An API token limited to vanton.xyz (Zone - DNS - Edit, Zone - Zone - Read),
+          # stored with `make cloudflare-token`. Not the account's global API key.
+          apiTokenSecretRef:
+            name: cloudflare-api-token-secret
+            key: api-token
