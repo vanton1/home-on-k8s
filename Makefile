@@ -33,7 +33,7 @@ cloudflare-token:
 
 .PHONY: home-assistant
 home-assistant:
-	helm install homeassistant k8s-at-home/home-assistant \
+	helm install homeassistant ~vanton/projects/charts/charts/stable/home-assistant \
 		--namespace homeassistant \
 		--create-namespace \
 		--values home-assistant/hass.values.yaml

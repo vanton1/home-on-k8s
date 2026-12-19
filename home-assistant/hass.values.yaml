@@ -9,7 +9,18 @@ image:
   # -- image repository
   repository: lscr.io/linuxserver/homeassistant
   # -- image tag
-  tag: 2021.12.7
+  #tag: 2023.5.3-ls147
+  #tag: 2024.1.1-ls218
+  #tag:  2024.4.1-ls252
+  #tag:  2024.9.2-ls26
+  #tag:  2025.4.4-ls100
+  #tag:   2025.11.0-ls156
+  #tag:   2026.7.2-ls230
+  tag:   2026.12.2-ls273
+  #tag:   2026.12.0-ls270
+  #tag:   2026.2.2-ls186
+  #tag:  2025.8.3-ls134
+  #tag:  latest
   # -- image pull policy
   pullPolicy: IfNotPresent
 
@@ -20,12 +31,6 @@ env:
   TZ: Europe/Athens
   PUID: 1000
   PGID: 1000
-
-resources:
- requests:
-   cpu: 500m
-   memory: 1Gi
-
 
 # -- Configures service settings for the chart. Normally this does not need to be modified.
 # @default -- See values.yaml
@@ -46,14 +51,14 @@ ingress:
       traefik.ingress.kubernetes.io/router.middlewares: cert-manager-redirect-https@kubernetescrd
 
     hosts:
-      - host: hass.k3s.yorgos.net.gr
+      - host: hass.k3s.home.vanton.xyz
         paths:
           - path: /
             pathType: Prefix
     tls:
       - secretName: hass-tls
         hosts:
-          - hass.k3s.yorgos.net.gr
+          - hass.k3s.home.vanton.xyz
 
 # -- Enable devices to be discoverable
 hostNetwork: true
@@ -65,12 +70,26 @@ securityContext:
   # -- (bool) Privileged securityContext may be required if USB devics are accessed directly through the host machine
   privileged:  # true
 
+podSecurityContext:
+#  runAsUser: 1000       # Run the container process as UID 1000
+#  runAsGroup: 1000      # Run the container process as GID 1000
+  fsGroup: 1000         # Set the owner GID for the volume
+  fsGroupChangePolicy: "OnRootMismatch" # Only change perms if root doesn't match
+
+probes:
+  startup:
+    spec:
+      initialDelaySeconds: 900  # <-- 15 minutes
+      failureThreshold: 30
+      periodSeconds: 30         # Check every 30 seconds
+      timeoutSeconds: 5         # Give it 5s to respond
+
 # -- Configure persistence settings for the chart under this key.
 # @default -- See values.yaml
 persistence:
   config:
     enabled: true
-    storageClass: managed-nfs-storage-fast
+    storageClass: managed-nfs-storage
     size: 2Gi
 
 
