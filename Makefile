@@ -14,7 +14,7 @@ cert-manager:
 	    --version v1.12.17 \
 		--create-namespace \
 		--values cert-manager/helm/cert-manager.values.yaml
-	$(KCONF) kubectl apply --filename=cert-manager/ --namespace cert-manager
+	$(KCONF) kubectl apply --filename=cert-manager/base/ --namespace cert-manager
 
 # Stores a Cloudflare API token for cert-manager's DNS-01 challenges, after checking
 # with Cloudflare that it is active and can read the zone. The token is typed at a
