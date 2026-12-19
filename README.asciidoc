@@ -305,11 +305,11 @@ Use the following in your `/home/pi/.config/mycroft.conf` (you might need to mov
 
 Run `make traefik` to:
 
-* expose Traefik dashboard for help with debugging
+* turn on the Traefik dashboard for help with debugging, without publishing it on a hostname
 * switches from Deployment to DaemonSet, to ensure traefik runs on all Raspberries
 * provides option to enable access log on traefik.
 
-**IMPORTANT**: the traefik dashboard will be available at `traefik.<your domain>/dashboard/`. Do **NOT** forget the `/dashboard/`, **including** the final
+The dashboard and its API are not published: anyone on the network could read every route without a login. Run `make traefik-dashboard` and open http://localhost:9000/dashboard/, **including** the final `/`.
 
 === What about Storage downtime?
 

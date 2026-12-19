@@ -128,6 +128,13 @@ shairport-sync:
 traefik:
 	$(KCONF) kubectl apply --filename=traefik/ --namespace kube-system
 
+# Opens the Traefik dashboard on http://localhost:9000/dashboard/ until you press Ctrl-C.
+# It is not published on a hostname, because it shows every route without a login.
+.PHONY: traefik-dashboard
+traefik-dashboard:
+	@echo "Open http://localhost:9000/dashboard/ (Ctrl-C to stop)."
+	$(KCONF) kubectl -n kube-system port-forward daemonset/traefik 9000:9000
+
 .PHONY: unifi-controller
 unifi-controller:
 	$(KCONF) kubectl create namespace unifi || true

@@ -18,9 +18,8 @@ spec:
       level: INFO
       access:
         enabled: false
-    additionalArguments:
-    # This is needed for kubernetes dashboard
-    - "--serversTransport.insecureSkipVerify=true"
+    # No backend uses HTTPS, so Traefik checks backend certificates (no insecureSkipVerify).
+    additionalArguments: []
     # enable if you run a Unifi Network Application inside your network
     #- "--entrypoints.unifistun.Address=:3478/udp"
     #- "--entryPoints.web.proxyProtocol.insecure"
