@@ -67,8 +67,8 @@ mosquitto-test:
 .PHONY: mariadb
 mariadb:
 	$(KCONF) kubectl create namespace databases || true
-	$(KCONF) kubectl apply --filename=photoprism/mariadb/storage/ --namespace databases
-	$(KCONF) kubectl apply --filename=photoprism/mariadb/ --namespace databases
+	$(KCONF) kubectl apply --filename=mariadb/storage/ --namespace databases
+	$(KCONF) kubectl apply --filename=mariadb/ --namespace databases
 
 .PHONY: mimic3
 mimic3:

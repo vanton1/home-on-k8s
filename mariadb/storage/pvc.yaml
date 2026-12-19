@@ -4,7 +4,9 @@ kind: PersistentVolumeClaim
 metadata:
   name: mariadb-persistent-storage
 spec:
-  storageClassName: managed-nfs-storage-fast
+  storageClassName: managed-nfs-storage
+#Uncomment if you use the fast (SSD) storage
+  #storageClassName: managed-nfs-storage-fast
   accessModes:
     - ReadWriteOnce
   resources:
