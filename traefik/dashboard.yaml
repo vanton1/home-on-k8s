@@ -9,7 +9,7 @@ metadata:
     traefik.ingress.kubernetes.io/router.middlewares: cert-manager-redirect-https@kubernetescrd
 spec:
   rules:
-    - host: traefik.k3s.yorgos.net.gr
+    - host: traefik.k3s.home.vanton.xyz
       http:
         paths:
           - path: /
@@ -22,7 +22,7 @@ spec:
   tls:
     - secretName: traefik-tls
       hosts:
-        - traefik.k3s.yorgos.net.gr
+        - traefik.k3s.home.vanton.xyz
 
 ---
 apiVersion: v1

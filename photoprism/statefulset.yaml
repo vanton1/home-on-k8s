@@ -16,7 +16,7 @@ spec:
     spec:
       containers:
         - name: photoprism
-          image: photoprism/photoprism:latest
+          image: photoprism/photoprism:220901-bullseye
           env:
 #            - name: PHOTOPRISM_DEBUG
 #              value: "true"
@@ -33,7 +33,7 @@ spec:
             - name: PHOTOPRISM_HTTP_PORT
               value: "2342"
             - name: PHOTOPRISM_SITE_URL
-              value: "https://photoprism.k3s.yorgos.net.gr/"  # public server URL incl http:// or https:// and /path, :port is optional
+              value: "https://photoprism.k3s.home.vanton.xyz/"  # public server URL incl http:// or https:// and /path, :port is optional
             - name: PHOTOPRISM_ORIGINALS_LIMIT
               value: "5000"               # file size limit for originals in MB (increase for high-res video)
             - name: PHOTOPRISM_HTTP_COMPRESSION

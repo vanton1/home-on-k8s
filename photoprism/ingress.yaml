@@ -9,7 +9,7 @@ metadata:
     traefik.ingress.kubernetes.io/router.middlewares: cert-manager-redirect-https@kubernetescrd
 spec:
   rules:
-  - host: photoprism.k3s.yorgos.net.gr
+  - host: photoprism.k3s.home.vanton.xyz
     http:
       paths:
         - path: /
@@ -22,4 +22,4 @@ spec:
   tls:
     - secretName: photoprism-tls
       hosts:
-        - photoprism.k3s.yorgos.net.gr
+        - photoprism.k3s.home.vanton.xyz
