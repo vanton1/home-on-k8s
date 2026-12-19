@@ -1,1 +1,3 @@
-**/secret.yaml
+# Secret manifests stay on this computer: the fork of this repository is public.
+*secret*.yaml
+*secret*.yml
