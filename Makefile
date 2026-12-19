@@ -119,14 +119,6 @@ photoprism:
 	$(KCONF) kubectl apply --filename=photoprism/storage/ --namespace photoprism
 	$(KCONF) kubectl apply --filename=photoprism/ --namespace photoprism
 
-.PHONY: pihole
-pihole:
-	helm install pihole mojo2600/pihole \
-    	--namespace pihole \
-    	--create-namespace \
-    	--values pi-hole/pihole.values.yml
-
-
 .PHONY: shairport-sync
 shairport-sync:
 	$(KCONF) kubectl create namespace shairport-sync || true
