@@ -135,6 +135,16 @@ traefik-dashboard:
 	@echo "Open http://localhost:9000/dashboard/ (Ctrl-C to stop)."
 	$(KCONF) kubectl -n kube-system port-forward daemonset/traefik 9000:9000
 
+# Installs and loads the firewall for the Pi's Wi-Fi address (k3s/pi-firewall/), over SSH.
+# The rules are checked on the Pi before anything is replaced.
+PI_SSH ?= vanton@192.168.1.11
+.PHONY: pi-firewall
+pi-firewall:
+	ssh $(PI_SSH) 'sudo nft --check --file /dev/stdin' < k3s/pi-firewall/wlan0-guard.nft
+	ssh $(PI_SSH) 'sudo tee /etc/wlan0-guard.nft >/dev/null' < k3s/pi-firewall/wlan0-guard.nft
+	ssh $(PI_SSH) 'sudo tee /etc/systemd/system/wlan0-guard.service >/dev/null' < k3s/pi-firewall/wlan0-guard.service
+	ssh $(PI_SSH) 'sudo systemctl daemon-reload && sudo systemctl enable wlan0-guard && sudo systemctl restart wlan0-guard && sudo nft list chain inet wlan0_guard drop_it'
+
 .PHONY: unifi-controller
 unifi-controller:
 	$(KCONF) kubectl create namespace unifi || true

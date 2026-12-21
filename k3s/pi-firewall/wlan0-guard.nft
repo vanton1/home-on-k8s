@@ -1,0 +1,47 @@
+#!/usr/sbin/nft -f
+# Limits what IoT devices can reach on the Pi's Wi-Fi address (wlan0, on the automation
+# network). The UniFi IoT zone cannot cover it: devices reach it inside their own network.
+# Installed with `make pi-firewall`, loaded at boot by wlan0-guard.service.
+#
+# Never enable the stock nftables.service: /etc/nftables.conf starts with "flush ruleset",
+# which would also erase the rules k3s keeps through iptables-nft.
+#
+# Read what was (or, in audit mode, would have been) dropped:
+#   sudo nft list set inet wlan0_guard dropped
+# Turn the guard off at once:
+#   sudo systemctl stop wlan0-guard
+
+table inet wlan0_guard
+delete table inet wlan0_guard
+
+table inet wlan0_guard {
+	# Source, protocol and port of each dropped packet, kept for 25 hours.
+	set dropped {
+		type ipv4_addr . inet_proto . inet_service
+		size 4096
+		flags dynamic, timeout
+		timeout 25h
+	}
+
+	# Runs after conntrack (-200) and before k3s's address translation (-100), so the
+	# node ports and Traefik's host ports on wlan0 are covered too.
+	chain prerouting {
+		type filter hook prerouting priority -160; policy accept;
+
+		iifname != "wlan0" accept
+		ct state established,related counter accept comment "replies to connections the Pi opened"
+		fib daddr type != { local, broadcast, multicast } counter jump drop_it comment "not for the Pi: no routing around the UniFi zone"
+		meta l4proto { icmp, ipv6-icmp, igmp } counter accept
+		udp sport 67 udp dport 68 counter accept comment "DHCP"
+		udp sport 547 udp dport 546 counter accept comment "DHCPv6"
+		tcp dport 8123 counter accept comment "Home Assistant"
+		udp dport { 1900, 1982, 5353, 5683, 6666, 6667, 38900 } counter accept comment "discovery, Yeelight, Shelly CoIoT, Tuya, WiZ"
+		udp sport { 1900, 1982, 5353, 38899 } counter accept comment "replies to discovery"
+		jump drop_it
+	}
+
+	chain drop_it {
+		meta nfproto ipv4 meta l4proto { tcp, udp } add @dropped { ip saddr . meta l4proto . th dport }
+		counter accept comment "AUDIT MODE: change accept to drop to enforce"
+	}
+}

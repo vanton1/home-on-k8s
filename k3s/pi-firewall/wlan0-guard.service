@@ -1,0 +1,16 @@
+[Unit]
+Description=Firewall for the Pi's Wi-Fi address (nftables table wlan0_guard)
+DefaultDependencies=no
+After=local-fs.target
+Before=network-pre.target
+Wants=network-pre.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/wlan0-guard.nft
+ExecReload=/usr/sbin/nft -f /etc/wlan0-guard.nft
+ExecStop=/usr/sbin/nft delete table inet wlan0_guard
+
+[Install]
+WantedBy=multi-user.target
