@@ -79,8 +79,8 @@ podSecurityContext:
 probes:
   startup:
     spec:
-      initialDelaySeconds: 900  # <-- 15 minutes
-      failureThreshold: 30
+      initialDelaySeconds: 0    # Ready as soon as Home Assistant answers
+      failureThreshold: 60      # 60 x 30 s: allows 30 minutes for a slow start
       periodSeconds: 30         # Check every 30 seconds
       timeoutSeconds: 5         # Give it 5s to respond
 
